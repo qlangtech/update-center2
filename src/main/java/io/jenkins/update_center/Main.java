@@ -62,6 +62,7 @@ import com.qlangtech.tis.plugin.IdentityName;
 import com.qlangtech.tis.plugin.PluginCategory;
 import com.qlangtech.tis.plugin.annotation.FormField;
 import com.qlangtech.tis.plugin.annotation.Validator;
+import com.qlangtech.tis.plugin.datax.ThreadCacheTableCols;
 import com.qlangtech.tis.plugin.incr.TISSinkFactory;
 import com.qlangtech.tis.trigger.util.JsonUtil;
 import com.qlangtech.tis.util.HeteroEnum;
@@ -290,6 +291,8 @@ public class Main {
     }
 
     public int run(String[] args) throws Exception {
+        // 设置测试数据
+        ThreadCacheTableCols.setTestStubCols();
         CmdLineParser p = new CmdLineParser(this);
         new ClassParser().parse(signer, p);
         new ClassParser().parse(metadataWriter, p);
@@ -441,13 +444,13 @@ public class Main {
         // tpis.mdx
         FileUtils.write(new File(www, PLUGIN_TPIS_MARK_DOWN_FILENAME), (new MarkdownBuilder("header-tpis.txt",
                 (headerContent) -> {
-            // {{communityEditionCount}}，**社区协作版插件包数量**：{{communityCollaborationEditionCount}}
-            headerContent = StringUtils.replace(headerContent, "{{communityEditionCount}}",
-                    String.valueOf(communityEditionCount.get()));
-            headerContent = StringUtils.replace(headerContent, "{{communityCollaborationEditionCount}}",
-                    String.valueOf(communityVIPcountCount.get()));
-            return headerContent;
-        }, markdown.getContent())).build(), TisUTF8.get());
+                    // {{communityEditionCount}}，**社区协作版插件包数量**：{{communityCollaborationEditionCount}}
+                    headerContent = StringUtils.replace(headerContent, "{{communityEditionCount}}",
+                            String.valueOf(communityEditionCount.get()));
+                    headerContent = StringUtils.replace(headerContent, "{{communityCollaborationEditionCount}}",
+                            String.valueOf(communityVIPcountCount.get()));
+                    return headerContent;
+                }, markdown.getContent())).build(), TisUTF8.get());
 
         StringBuffer extendsList = new StringBuffer();
         Descriptor descriptor = null;
@@ -531,14 +534,14 @@ public class Main {
         FileUtils.write(new File(www, PLUGIN_DESC_MARK_DOWN_FILENAME), (new MarkdownBuilder("header-plugins.txt",
                 (headerContent) -> {
 
-            // {{extnedPointCount}}，**实现插件**：{{extnedPointImplCount}}
-            headerContent = StringUtils.replace(headerContent, "{{extnedPointCount}}",
-                    String.valueOf(extendPointCount.get()));
-            headerContent = StringUtils.replace(headerContent, "{{extnedPointImplCount}}",
-                    String.valueOf(implCount.get()));
+                    // {{extnedPointCount}}，**实现插件**：{{extnedPointImplCount}}
+                    headerContent = StringUtils.replace(headerContent, "{{extnedPointCount}}",
+                            String.valueOf(extendPointCount.get()));
+                    headerContent = StringUtils.replace(headerContent, "{{extnedPointImplCount}}",
+                            String.valueOf(implCount.get()));
 
-            return headerContent;
-        }, extendsList)).build(), TisUTF8.get());
+                    return headerContent;
+                }, extendsList)).build(), TisUTF8.get());
 
         if (generatePluginDocumentationUrls) {
             new PluginDocumentationUrlsRoot(repo).write(new File(www, PLUGIN_DOCUMENTATION_URLS_JSON_FILENAME),
@@ -821,11 +824,11 @@ public class Main {
         boolean hasInitEndTypePluginDescs;
         Memoizer<IEndTypeGetter.EndType, EndTypePluginStore> dataEndTypePluginDescs =
                 new Memoizer<IEndTypeGetter.EndType, EndTypePluginStore>() {
-            @Override
-            public EndTypePluginStore compute(IEndTypeGetter.EndType key) {
-                return new EndTypePluginStore();
-            }
-        };
+                    @Override
+                    public EndTypePluginStore compute(IEndTypeGetter.EndType key) {
+                        return new EndTypePluginStore();
+                    }
+                };
         final Set<EndType> assistTypes = (EndType.getAssistTypes());
         final Set<EndType> transformerTypes = (EndType.getTransformerTypes());
         final Set<EndType> alertTypes = (EndType.getAlertTypes());
@@ -833,27 +836,35 @@ public class Main {
 
         Memoizer<IEndTypeGetter.EndType, EndTypePluginStore> assistEndTypePluginDescs =
                 new Memoizer<IEndTypeGetter.EndType, EndTypePluginStore>() {
-            @Override
-            public EndTypePluginStore compute(IEndTypeGetter.EndType key) {
-                return new EndTypePluginStore();
-            }
-        };
+                    @Override
+                    public EndTypePluginStore compute(IEndTypeGetter.EndType key) {
+                        return new EndTypePluginStore();
+                    }
+                };
+
+        Memoizer<IEndTypeGetter.EndType, EndTypePluginStore> ontologyEndTypePluginDescs =
+                new Memoizer<IEndTypeGetter.EndType, EndTypePluginStore>() {
+                    @Override
+                    public EndTypePluginStore compute(IEndTypeGetter.EndType key) {
+                        return new EndTypePluginStore();
+                    }
+                };
 
         Memoizer<IEndTypeGetter.EndType, EndTypePluginStore> alertEndTypePluginDescs =
                 new Memoizer<IEndTypeGetter.EndType, EndTypePluginStore>() {
-            @Override
-            public EndTypePluginStore compute(IEndTypeGetter.EndType key) {
-                return new EndTypePluginStore();
-            }
-        };
+                    @Override
+                    public EndTypePluginStore compute(IEndTypeGetter.EndType key) {
+                        return new EndTypePluginStore();
+                    }
+                };
 
         Memoizer<IEndTypeGetter.EndType, EndTypePluginStore> transformerEndTypePluginDescs =
                 new Memoizer<IEndTypeGetter.EndType, EndTypePluginStore>() {
-            @Override
-            public EndTypePluginStore compute(IEndTypeGetter.EndType key) {
-                return new EndTypePluginStore();
-            }
-        };
+                    @Override
+                    public EndTypePluginStore compute(IEndTypeGetter.EndType key) {
+                        return new EndTypePluginStore();
+                    }
+                };
 
         final Map<String, List<PluginExtendsionImpl>> extendPoints;
 
@@ -978,11 +989,12 @@ public class Main {
         private TreeSet<Map.Entry<IEndTypeGetter.EndType, EndTypePluginStore>> createCaseOrderSet(Memoizer<IEndTypeGetter.EndType, EndTypePluginStore> endTypePluginDescs) {
             final TreeSet<Map.Entry<IEndTypeGetter.EndType, EndTypePluginStore>> ends =
                     Sets.newTreeSet(new Comparator<Entry<EndType, EndTypePluginStore>>() {
-                @Override
-                public int compare(Entry<EndType, EndTypePluginStore> o1, Entry<EndType, EndTypePluginStore> o2) {
-                    return String.CASE_INSENSITIVE_ORDER.compare(o1.getKey().name(), o2.getKey().name());
-                }
-            });
+                        @Override
+                        public int compare(Entry<EndType, EndTypePluginStore> o1,
+                                           Entry<EndType, EndTypePluginStore> o2) {
+                            return String.CASE_INSENSITIVE_ORDER.compare(o1.getKey().name(), o2.getKey().name());
+                        }
+                    });
             ends.addAll(endTypePluginDescs.snapshot().entrySet());
             return ends;
         }
@@ -1007,6 +1019,14 @@ public class Main {
                 // BrowserContext context = browser.newContext();
                 Page page = browser.newPage(new NewPageOptions().setViewportSize(1680, 2000));
 
+                /**
+                 * 先不生成ontologyEnds 相关的说明截图
+                 */
+                //                final TreeSet<Map.Entry<IEndTypeGetter.EndType, EndTypePluginStore>> ontologyEnds =
+                //                        createCaseOrderSet(ontologyEndTypePluginDescs);
+                //                buildEndTypeDocAndShutcutImage(ontologyEnds, EndTypeCategory.Ontology, endsDocRoot,
+                //                page);
+
                 final TreeSet<Map.Entry<IEndTypeGetter.EndType, EndTypePluginStore>> dataEnds =
                         createCaseOrderSet(dataEndTypePluginDescs);
                 buildEndTypeDocAndShutcutImage(dataEnds, EndTypeCategory.Data, endsDocRoot, page);
@@ -1017,9 +1037,11 @@ public class Main {
 
                 buildEndTypeDocAndShutcutImage(assistEnds, EndTypeCategory.Assist, endsDocRoot, page);
 
+
                 final TreeSet<Map.Entry<IEndTypeGetter.EndType, EndTypePluginStore>> transformerEnds =
                         createCaseOrderSet(transformerEndTypePluginDescs);
-                buildEndTypeDocAndShutcutImage(transformerEnds, EndTypeCategory.Transformer, endsDocRoot, page);
+                buildEndTypeDocAndShutcutImage(transformerEnds, EndTypeCategory.Transformer,
+                        endsDocRoot, page);
 
                 final TreeSet<Map.Entry<IEndTypeGetter.EndType, EndTypePluginStore>> alertEnds =
                         createCaseOrderSet(alertEndTypePluginDescs);
@@ -1060,46 +1082,51 @@ public class Main {
 
                 TISEndsDocsGenerator.buildEndTypeImages(page, endDir, endType, endCategory, entry.getValue(),
                         new CptConsumer() {
-                    @Override
-                    public void accept(HeteroEnum hetero, IdentityName descId, Descriptor desc) {
-                        if (endCategory == EndTypeCategory.Assist //
-                                || endCategory == EndTypeCategory.Transformer //
-                                || endCategory == EndTypeCategory.Alert) {
-                            if (!assistTypes.contains(endType) && !transformerTypes.contains(endType) && !alertTypes.contains(endType)) {
-                                throw new IllegalStateException("endType:" + endType + " must contain in assistTypes "
-                                        + "or transformerTypes");
-                            }
-                            bodyContent.append("## ").append(desc.getDisplayName()).append("\n\n");
-                            bodyContent.append("<Figure img={require('./" + (desc.clazz.getSimpleName()) + ".png')" + "}/>\n\n");
-                        } else if (hetero.getExtensionPoint() == DATAX_READER.getExtensionPoint()) {
-                            bodyContent.append("## 批量读\n\n");
-                            bodyContent.append("<Figure img={require('./dataxReader.png')}/>\n\n");
-                        } else if (hetero.getExtensionPoint() == DATAX_WRITER.getExtensionPoint()) {
-                            bodyContent.append("## 批量写\n\n");
-                            bodyContent.append("<Figure img={require('./dataxWriter.png')}/>\n\n");
-                        } else if (hetero.getExtensionPoint() == MQ.getExtensionPoint()) {
-                            bodyContent.append("## 实时读\n\n");
-                            bodyContent.append("<Figure img={require('./mq.png')}/>\n\n");
-                        } else if (hetero.getExtensionPoint() == TISSinkFactory.sinkFactory.getExtensionPoint()) {
-                            bodyContent.append("## 实时写\n\n");
-                            bodyContent.append("<Figure img={require('./sinkFactory.png')}/>\n\n");
-                        } else if (hetero.getExtensionPoint() == DATASOURCE.getExtensionPoint()) {
-                            bodyContent.append("## 数据源配置\n\n");
-                            bodyContent.append("<Figure img={require('./datasource.png')}/>\n\n");
-                        } else if (HeteroEnum.PARAMS_CONFIG.getExtensionPoint() == hetero.getExtensionPoint()) {
-                            bodyContent.append("## 数据端配置\n\n");
-                            bodyContent.append("<Figure img={require('./params-cfg.png')}/>\n\n");
-                        } else {
-                            throw new IllegalStateException("illegal type:" + hetero.getExtensionPoint());
-                        }
+                            @Override
+                            public void accept(HeteroEnum hetero, IdentityName descId, Descriptor desc) {
+                                if (endCategory == EndTypeCategory.Assist //
+                                        || endCategory == EndTypeCategory.Ontology //
+                                        || endCategory == EndTypeCategory.Transformer //
+                                        || endCategory == EndTypeCategory.Alert) {
+                                    if (!assistTypes.contains(endType) && !transformerTypes.contains(endType) && !alertTypes.contains(endType) //
+                                            && !EndType.getOntologyEnds().contains(endType)) {
+                                        throw new IllegalStateException("endType:" + endType + " must contain in "
+                                                + "assistTypes "
+                                                + "or transformerTypes");
+                                    }
+                                    bodyContent.append("## ").append(desc.getDisplayName()).append("\n\n");
+                                    bodyContent.append("<Figure img={require('./" + (desc.clazz.getSimpleName()) +
+                                            ".png')" + "}/>\n\n");
+                                } else if (hetero.getExtensionPoint() == DATAX_READER.getExtensionPoint()) {
+                                    bodyContent.append("## 批量读\n\n");
+                                    bodyContent.append("<Figure img={require('./dataxReader.png')}/>\n\n");
+                                } else if (hetero.getExtensionPoint() == DATAX_WRITER.getExtensionPoint()) {
+                                    bodyContent.append("## 批量写\n\n");
+                                    bodyContent.append("<Figure img={require('./dataxWriter.png')}/>\n\n");
+                                } else if (hetero.getExtensionPoint() == MQ.getExtensionPoint()) {
+                                    bodyContent.append("## 实时读\n\n");
+                                    bodyContent.append("<Figure img={require('./mq.png')}/>\n\n");
+                                } else if (hetero.getExtensionPoint() == TISSinkFactory.sinkFactory.getExtensionPoint()) {
+                                    bodyContent.append("## 实时写\n\n");
+                                    bodyContent.append("<Figure img={require('./sinkFactory.png')}/>\n\n");
+                                } else if (hetero.getExtensionPoint() == DATASOURCE.getExtensionPoint()) {
+                                    bodyContent.append("## 数据源配置\n\n");
+                                    bodyContent.append("<Figure img={require('./datasource.png')}/>\n\n");
+                                } else if (HeteroEnum.PARAMS_CONFIG.getExtensionPoint() == hetero.getExtensionPoint()) {
+                                    bodyContent.append("## 数据端配置\n\n");
+                                    bodyContent.append("<Figure img={require('./params-cfg.png')}/>\n\n");
+                                } else {
+                                    throw new IllegalStateException("illegal type:" + hetero.getExtensionPoint());
+                                }
 
-                        try {
-                            bodyContent.append(Main.this.buildFieldDescListByMD(true, descId, desc)).append("\n\n");
-                        } catch (IOException e) {
-                            throw new RuntimeException(e);
-                        }
-                    }
-                });
+                                try {
+                                    bodyContent.append(Main.this.buildFieldDescListByMD(true, descId, desc)).append(
+                                            "\n\n");
+                                } catch (IOException e) {
+                                    throw new RuntimeException(e);
+                                }
+                            }
+                        });
 
                 tabView = new MarkdownBuilder("plugin-component-header.txt", (h) -> {
                     return StringUtils.replace(h, "${title}", endType.name());
@@ -1158,6 +1185,12 @@ public class Main {
                             EndType endType = ((IEndTypeGetter) pluginDesc).getEndType();
                             if (dataEnds.contains(endType)) {
                                 addToEndTypeStore(dataEndTypePluginDescs, pluginDesc, (store, typedDesc) -> {
+                                    store.miscPlugins.add(typedDesc);
+                                });
+                            }
+
+                            if (EndType.getOntologyEnds().contains(endType)) {
+                                addToEndTypeStore(ontologyEndTypePluginDescs, pluginDesc, (store, typedDesc) -> {
                                     store.miscPlugins.add(typedDesc);
                                 });
                             }

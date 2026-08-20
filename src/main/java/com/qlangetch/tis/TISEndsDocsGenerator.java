@@ -35,6 +35,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -75,7 +76,7 @@ public class TISEndsDocsGenerator {
         aa:
         for (Pair<IEndTypeGetter, Descriptor> pair : pluginStore.miscPlugins) {
 
-            if (endCategory == EndTypeCategory.Assist || endCategory == EndTypeCategory.Alert) {
+            if (endCategory == EndTypeCategory.Assist || endCategory == EndTypeCategory.Alert|| endCategory == EndTypeCategory.Ontology) {
 
                 // if (true || "FlinkK8SClusterManager".equalsIgnoreCase(pair.getValue().clazz.getSimpleName())) {
                 IdentityName descId = IdentityName.create(pair.getValue().clazz.getSimpleName());
@@ -307,39 +308,61 @@ public class TISEndsDocsGenerator {
                 //                        .VISIBLE));
 
                 describlePropElement =
-                        divElement.waitForSelector("//*[(self::nz-form-item) and @data-testid='" + prop.getKey() +
-                                "_item']",
+                        divElement.waitForSelector(
+                                "//*[(self::nz-form-item) and @data-testid='" + prop.getKey() + "_item']",
                                 new ElementHandle.WaitForSelectorOptions().setState(WaitForSelectorState.VISIBLE));
 
                 ElementHandle pluginProp = null;
+                int applicableFieldDescsSize = applicableFieldDescs.size();
                 for (Descriptor selectableProp : applicableFieldDescs) {
 
-                    if (selectableProp.getPropertyFields().size() < 1) {
-                        continue;
-                    }
-
-                    describlePropElement.querySelector("//nz-select").click();
-                    page.waitForSelector("nz-option-item:has-text('" + selectableProp.getDisplayName() + "')").click();
-                    pluginProp = describlePropElement.waitForSelector("nz-form-control");
-
-                    PluginFormProperties properties = selectableProp.getPluginFormPropertyTypes();
-                    Optional<Entry<String, PropertyType>> containAdvance =
-                            properties.getSortedUseableProperties().stream().filter((entry) -> entry.getValue().formField.advance()).findFirst();
-                    if (containAdvance.isPresent()) {
-                        ElementHandle advanceOpts = pluginProp.querySelector(".advance-opts[ng-reflect-model=\"false"
-                                + "\"]");
-                        if (advanceOpts != null) {
-                            advanceOpts.click();
+                    try {
+                        if (selectableProp.getPropertyFields().size() < 1) {
+                            continue;
                         }
-                    }
 
-                    pluginProp.scrollIntoViewIfNeeded();
-                    box = pluginProp.boundingBox();
-                    //hetero.identityValue() + "_" + prop.getKey() + "_" + selectableProp.getDisplayName() + ".png"
-                    imageFile = new File(endDir, createPluginDescriblePropFieldImageName(hetero, prop.getValue(),
-                            selectableProp));
-                    page.screenshot(new Page.ScreenshotOptions().setPath(imageFile.toPath()).setClip(box.x, box.y,
-                            box.width, box.height).setAnimations(ScreenshotAnimations.DISABLED));
+                        ElementHandle select = Objects.requireNonNull(describlePropElement
+                                        , "describlePropElement can not be null")
+                                .querySelector("//nz-select");
+                        if (select != null && applicableFieldDescsSize > 2) {
+                            //
+                            select.click();
+                            //                    Objects.requireNonNull(describlePropElement, "describlePropElement can
+                            //                    not be null")
+                            //                            .querySelector("//nz-select").click();
+                            page.waitForSelector("nz-option-item:has-text('" + selectableProp.getDisplayName() + "')").click();
+                        } else {
+                            // 选项少于 3 个时前端渲染为 nz-radio-group，需要点击对应 label 切换选项
+                            describlePropElement.waitForSelector("label:has-text('" + selectableProp.getDisplayName() + "')").click();
+                        }
+
+
+                        pluginProp = describlePropElement.waitForSelector("nz-form-control");
+
+                        PluginFormProperties properties = selectableProp.getPluginFormPropertyTypes();
+                        Optional<Entry<String, PropertyType>> containAdvance =
+                                properties.getSortedUseableProperties().stream().filter((entry) -> entry.getValue().formField.advance()).findFirst();
+                        if (containAdvance.isPresent()) {
+                            ElementHandle advanceOpts = pluginProp.querySelector(".advance-opts[ng-reflect-model"
+                                    + "=\"false"
+                                    + "\"]");
+                            if (advanceOpts != null) {
+                                advanceOpts.click();
+                            }
+                        }
+
+                        pluginProp.scrollIntoViewIfNeeded();
+                        box = pluginProp.boundingBox();
+                        //hetero.identityValue() + "_" + prop.getKey() + "_" + selectableProp.getDisplayName() + ".png"
+                        imageFile = new File(endDir, createPluginDescriblePropFieldImageName(hetero, prop.getValue(),
+                                selectableProp));
+                        page.screenshot(new Page.ScreenshotOptions().setPath(imageFile.toPath()).setClip(box.x, box.y,
+                                box.width, box.height).setAnimations(ScreenshotAnimations.DISABLED));
+                        Thread.sleep(500);
+                    } catch (Exception e) {
+                        throw new RuntimeException("descriptor:" + descriptor.clazz.getName() //
+                                + ",property:" + prop.getKey() + ",avaizble desc:" + selectableProp.clazz.getName(), e);
+                    }
                 }
             }
 
